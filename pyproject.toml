@@ -1,0 +1,45 @@
+[project]
+name = "voice-mood"
+version = "0.1.0"
+description = "Claude Code reads the tone of your voice while you dictate with /voice"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "numpy>=1.26",
+  "sounddevice>=0.4.6",
+  "librosa>=0.10",
+  "funasr>=1.1",
+  "modelscope>=1.15",
+  "torch>=2.2",
+  "torchaudio>=2.2",
+  "faster-whisper>=1.0",
+  "scikit-learn>=1.4",
+]
+
+[project.scripts]
+voice-mood = "voice_mood.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voice_mood"]
+
+# CPU-only torch: this machine has no NVIDIA GPU, and the CUDA wheels are ~2 GB of dead weight.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

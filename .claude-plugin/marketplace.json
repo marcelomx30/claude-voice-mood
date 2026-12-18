@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-voice-mood",
+  "description": "Leitura do tom da voz no ditado do Claude Code (/voice).",
+  "owner": {
+    "name": "marcelomx30",
+    "url": "https://github.com/marcelomx30"
+  },
+  "plugins": [
+    {
+      "name": "voice-mood",
+      "description": "Skill ler-sentimento + hook que anexa ao prompt o tom de cada frase ditada (emotion2vec + prosódia + modelo pessoal). Requer o serviço local: rode ./install.sh.",
+      "category": "productivity",
+      "source": "./"
+    }
+  ]
+}

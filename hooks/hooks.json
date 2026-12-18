@@ -1,0 +1,16 @@
+{
+  "description": "Anexa ao prompt a leitura do tom de voz do último ditado (/voice). Não faz nada se o serviço voice-mood não estiver instalado ou se o prompt foi digitado.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -x \"$HOME/.local/bin/voice-mood\" ]; then \"$HOME/.local/bin/voice-mood\" hook; fi",
+            "timeout": 25
+          }
+        ]
+      }
+    ]
+  }
+}

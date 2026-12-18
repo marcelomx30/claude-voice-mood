@@ -1,0 +1,14 @@
+[Unit]
+Description=voice-mood: tom de voz do ditado do Claude Code (só grava enquanto /voice grava)
+After=pipewire.service pipewire-pulse.service
+Wants=pipewire.service
+
+[Service]
+ExecStart=@REPO@/.venv/bin/voice-mood listen
+Restart=on-failure
+RestartSec=5
+Nice=10
+Environment=PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1
+
+[Install]
+WantedBy=default.target

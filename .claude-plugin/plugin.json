@@ -1,0 +1,13 @@
+{
+  "name": "voice-mood",
+  "version": "0.1.0",
+  "description": "Claude Code lê o tom da sua voz enquanto você dita com /voice: frase por frase, raiva, volume e tom comparados com a sua voz normal, e um modelo pessoal que aprende com as suas correções. Tudo local.",
+  "author": {
+    "name": "marcelomx30",
+    "url": "https://github.com/marcelomx30"
+  },
+  "homepage": "https://github.com/marcelomx30/claude-voice-mood",
+  "repository": "https://github.com/marcelomx30/claude-voice-mood",
+  "license": "MIT",
+  "keywords": ["voice", "emotion", "speech-emotion-recognition", "dictation", "pt-br", "skill"]
+}
