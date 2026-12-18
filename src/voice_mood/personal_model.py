@@ -15,9 +15,9 @@ import numpy.typing as npt
 from voice_mood.calibration import MIN_PER_CATEGORY_TO_TRAIN, CalibrationSample
 
 PROSODY_KEYS = ("loudness_db", "pitch_median_hz", "pitch_std_hz", "voiced_ratio", "onset_rate")
-# The user's tired voice is indistinguishable from their calm one (CV 69% with 4 classes,
-# 89% with these merged — 2026-12-18), so they are trained as one class. Samples keep
-# their original label on disk; delete this entry to try 4 classes again.
+# Legacy label from the first, *acted* calibration (2026-12-18): acted tiredness sounded
+# exactly like calm (CV 69% → 89% when merged), so those samples count as calm. Real
+# 'cansado'/'triste' samples now come from in-use feedback under their own labels.
 MERGED_LABELS = {"cansado/pra baixo": "calmo"}
 # Prosody is 5 numbers vs 768 embedding dims; repeat it so it isn't drowned by regularisation.
 PROSODY_WEIGHT = 8
@@ -41,6 +41,14 @@ class TrainReport:
     labels: list[str]
     cv_accuracy: float
     confusion: dict[str, dict[str, int]]
+
+
+def trainable_counts(samples: list[CalibrationSample]) -> dict[str, int]:
+    """Samples per label after legacy merges. Example: trainable_counts(store.samples())['puto']"""
+    counts: dict[str, int] = {}
+    for sample in _merge_labels(samples):
+        counts[sample["label"]] = counts.get(sample["label"], 0) + 1
+    return counts
 
 
 def _merge_labels(samples: list[CalibrationSample]) -> list[CalibrationSample]:

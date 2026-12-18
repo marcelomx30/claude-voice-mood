@@ -40,5 +40,5 @@ def _pick_label(angry: float, sad: float, happy: float, arousal: float) -> str:
     if happy >= 0.5:
         return "animado"
     if sad >= 0.5 or arousal <= -1.0:
-        return "cansado/pra baixo"
+        return "triste" if sad >= 0.5 else "cansado"
     return "calmo"

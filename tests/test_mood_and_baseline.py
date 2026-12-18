@@ -28,7 +28,11 @@ def test_raised_voice_is_ignored_while_calibrating() -> None:
 
 
 def test_low_arousal_is_tired() -> None:
-    assert classify_mood({"neutral": 0.9}, -1.3, calibrating=False).label == "cansado/pra baixo"
+    assert classify_mood({"neutral": 0.9}, -1.3, calibrating=False).label == "cansado"
+
+
+def test_sad_score_is_triste() -> None:
+    assert classify_mood({"sad": 0.7}, 0.0, calibrating=False).label == "triste"
 
 
 def test_baseline_zscore_flags_a_shout() -> None:

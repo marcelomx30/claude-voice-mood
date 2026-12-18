@@ -120,3 +120,15 @@ def test_dictated_answer_keeps_the_questioned_prompt_as_previous(tmp_path: Path)
     save_last_prompt(config.last_prompt_path, [asked])
     save_last_prompt(config.last_prompt_path, [answer])
     assert load_last_prompt(previous_prompt_path(config.last_prompt_path))[0]["ts"] == asked["ts"]
+
+
+def test_new_mood_is_learning_until_five_samples(tmp_path: Path) -> None:
+    config = VoiceMoodConfig(state_dir=tmp_path)
+    store = CalibrationStore(config.calibration_state_path, config.calibration_samples_path)
+    rng = np.random.default_rng(2)
+    for sample in _separable_samples(6) + [_sample("triste", -2.0, rng) for _ in range(3)]:
+        store.add_sample(sample["label"], "", np.asarray(sample["embedding"], np.float32), sample["prosody"], {})
+    report = train_personal_model(store.samples(), config.personal_model_path)
+    assert "triste" not in report.labels
+    status = model_status(config)
+    assert "triste 3/5" in status and "puto 6" in status

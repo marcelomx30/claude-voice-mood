@@ -8,9 +8,11 @@ description: Read how the user is feeling from their voice (local voice-mood tra
 ## Passo 0 - aprender com feedback (modelo pessoal)
 
 O modelo de emoção genérico erra muito com voz real em PT-BR (confunde empolgado
-com puto). Por isso existe um modelo **pessoal** (calmo / animado / puto; "cansado"
-é treinado junto com calmo, porque na prática soam iguais) que aprende com as
-**correções do usuário durante o uso normal**. Não ofereça sessão de calibração no
+com puto). Por isso existe um modelo **pessoal** que aprende com as **correções do
+usuário durante o uso normal**. Humores: `calmo`, `animado`, `puto`, `triste`,
+`cansado`, `ansioso`. A linha de status do bloco `[voice-mood]` diz quais já são
+detectados (≥5 frases) e quais estão **aprendendo** (`triste 2/5`): um humor
+aprendendo **nunca** aparece como rótulo, então só você (pelo texto) pode notá-lo. Não ofereça sessão de calibração no
 início: aprender no uso é mais rápido e o modelo aprende melhor com fala real.
 
 ### Quando perguntar (raramente)
@@ -19,7 +21,15 @@ No máximo **1 pergunta a cada ~5 prompts por voz**, nunca em dois prompts segui
 e só se valer a pena:
 - uma frase com carga emocional teve confiança < 70%, ou
 - a voz contradiz o texto ("que da hora!" marcado como puto 99%), ou
-- não há modelo pessoal ainda (`NO personal model yet`).
+- não há modelo pessoal ainda (`NO personal model yet`), ou
+- o **texto** sugere um humor que ainda está aprendendo ("hoje tá foda", "sei lá,
+  tanto faz", "tô com medo de quebrar a produção") → pergunte se registra:
+  > 🎙 Pergunta rápida: você me pareceu pra baixo nessas frases. Registro como 😢 triste?
+
+**Sem perguntar:** se ele disser por conta própria como está **agora** ("tô cansado",
+"tô triste", "tô nervoso com isso"), é o melhor rótulo possível: rode o feedback para
+as frases daquele prompt e avise em meia linha ("anotei como cansado 😮‍💨"). Não conta
+na cota de perguntas. Isso não vale para relato do passado ("ontem eu tava puto").
 
 Nunca pergunte sobre frases neutras/burocráticas, nem quando ele está realmente puto
 com um problema (resolva primeiro).
@@ -35,6 +45,7 @@ Rode, com os números das frases **como apareceram no prompt sobre o qual você 
 voice-mood feedback animado --frases 3     # corrigir: frase 3 era animado
 voice-mood feedback certo --frases 1,2     # confirmar: o rótulo estava certo
 voice-mood feedback puto                   # todas as frases daquele prompt eram puto
+voice-mood feedback triste --frases 2      # humores novos aprendem do mesmo jeito
 ```
 
 Isso salva as frases como amostras e retreina na hora. Confirme em meia linha com
@@ -94,7 +105,9 @@ siga para a resposta. Se for 1 frase só e calma, troque a tabela por meia linha
 | `puto` / arousal alto | xingamento + algo falhou | Frustração real. Resolver é a prioridade, resposta curta. |
 | `calmo` / `animado` | xingamento pesado | Zoeira / jeito de falar. Responder com energia, sem moralizar. |
 | `agitado` | pedido longo e grandioso | Empolgado. Ir fundo. |
-| `cansado/pra baixo` | qualquer | Menos texto, só o essencial e o próximo passo. |
+| `cansado` | qualquer | Menos texto, só o essencial e o próximo passo. |
+| `triste` | qualquer | Um reconhecimento curto e humano ("dia pesado, né"), sem drama nem conselho não pedido; depois ajude com leveza e assuma mais do trabalho. |
+| `ansioso` | dúvida, medo de quebrar algo | Reduzir incerteza: diga o que vai acontecer, passos numerados, o que é reversível. Nada de "talvez"/"pode ser" à toa. |
 | sem dados | - | Só texto (tabela abaixo). |
 
 Fora a tabela, nada de palestra sobre sentimentos ("tá puto com razão, bora

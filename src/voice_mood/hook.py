@@ -7,7 +7,7 @@ import json
 import time
 from typing import TypedDict
 
-from voice_mood.calibration import TARGET_PER_CATEGORY, CalibrationStore
+from voice_mood.calibration import CATEGORIES, MIN_PER_CATEGORY_TO_TRAIN, CalibrationStore
 from voice_mood.config import VoiceMoodConfig
 from voice_mood.feedback import save_last_prompt
 from voice_mood.history import UtteranceRecord
@@ -45,14 +45,25 @@ def collect_new_phrases(config: VoiceMoodConfig, now: float) -> list[UtteranceRe
 
 def model_status(config: VoiceMoodConfig) -> str:
     """One line telling Claude which model labelled the phrases and where calibration stands."""
+    from voice_mood.personal_model import trainable_counts
+
     store = CalibrationStore(config.calibration_state_path, config.calibration_samples_path)
-    counts = ", ".join(f"{label} {n}/{TARGET_PER_CATEGORY}" for label, n in store.counts().items())
+    counts = trainable_counts(store.samples())
+    moods = _mood_progress(counts)
     active = store.active_label()
     if active:
-        return f"CALIBRATION IN PROGRESS: user is acting out '{active}'. Samples so far: {counts}."
+        return f"CALIBRATION IN PROGRESS: user is acting out '{active}'. {moods}"
     if config.personal_model_path.exists():
-        return "Labels from the user's PERSONAL model (trained on their calibration); % = its confidence."
-    return f"NO personal model yet (generic rules; often wrong for this user). Calibration samples: {counts}."
+        return f"Labels from the user's PERSONAL model; % = its confidence. {moods}"
+    return f"NO personal model yet (generic rules; often wrong for this user). {moods}"
+
+
+def _mood_progress(counts: dict[str, int]) -> str:
+    labels = list(CATEGORIES.values())
+    active = [f"{lbl} {counts.get(lbl, 0)}" for lbl in labels if counts.get(lbl, 0) >= MIN_PER_CATEGORY_TO_TRAIN]
+    learning = [f"{lbl} {counts.get(lbl, 0)}/{MIN_PER_CATEGORY_TO_TRAIN}"
+                for lbl in labels if counts.get(lbl, 0) < MIN_PER_CATEGORY_TO_TRAIN]
+    return f"Moods detected: {', '.join(active) or 'none'}. Still learning (never predicted yet): {', '.join(learning) or 'none'}."
 
 
 def build_hook_output(config: VoiceMoodConfig, now: float) -> HookOutput | None:

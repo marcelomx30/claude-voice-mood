@@ -16,12 +16,16 @@ import numpy as np
 import numpy.typing as npt
 
 # Short CLI key -> label used everywhere else (mood.py, presentation.py).
+# A category the model has <MIN_PER_CATEGORY_TO_TRAIN samples of is simply never predicted,
+# so adding one here is safe: it starts "aprendendo" and turns on as feedback arrives.
 CATEGORIES: dict[str, str] = {
     "calmo": "calmo",
     "animado": "animado",
     "puto": "puto",
+    "triste": "triste",
+    "cansado": "cansado",
+    "ansioso": "ansioso",
 }
-# 'cansado' was dropped from calibration: it sounded identical to 'calmo' for this user.
 TARGET_PER_CATEGORY = 10
 MIN_PER_CATEGORY_TO_TRAIN = 5
 
@@ -36,7 +40,7 @@ class CalibrationSample(TypedDict):
 
 
 def resolve_category(key: str) -> str:
-    """Example: resolve_category('cansado') == 'cansado/pra baixo'"""
+    """Example: resolve_category('triste') == 'triste'"""
     if key not in CATEGORIES:
         raise ValueError(f"unknown calibration category {key!r}; expected one of {sorted(CATEGORIES)}")
     return CATEGORIES[key]

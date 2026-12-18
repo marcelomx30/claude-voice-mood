@@ -36,7 +36,7 @@ brincadeira em vez de dar sermão.
  emotion2vec (raiva, alegria…)  +  prosódia (volume, tom, variação)
         │                           comparada com a SUA voz normal
         ▼
- modelo pessoal (calmo / animado / puto) ──► 🔔 resultado
+ modelo pessoal (calmo, animado, puto, triste, cansado, ansioso) ──► 🔔
         │
  Enter  ▼
  hook UserPromptSubmit ──► anexa a leitura ao prompt ──► skill ler-sentimento
@@ -83,7 +83,7 @@ do tom de cada frase e ajusta o jeito de responder.
 
 | Comando | O que faz |
 |---|---|
-| `voice-mood feedback <calmo\|animado\|puto\|certo> [--frases 1,3] [--anterior]` | Corrige a leitura do último ditado e retreina (o Claude roda isso por você) |
+| `voice-mood feedback <calmo\|animado\|puto\|triste\|cansado\|ansioso\|certo> [--frases 1,3] [--anterior]` | Corrige a leitura do último ditado e retreina (o Claude roda isso por você) |
 | `voice-mood summary --seconds 600` | Resumo do tom nos últimos 10 min |
 | `voice-mood calibrate set <categoria>` / `train` / `reset` | Calibração em bloco, se você preferir treinar de uma vez |
 | `systemctl --user status voice-mood` | O serviço está de pé? |
@@ -95,7 +95,9 @@ do tom de cada frase e ajusta o jeito de responder.
   em **F1 ~0,57–0,73**. O modelo pessoal chegou a **~87%** com ~50 frases do autor,
   mas cada voz é uma.
 - Animado × puto é a confusão mais comum: nas duas a voz fica aguda.
-- Calmo × cansado praticamente não se separam pela voz, então são uma categoria só.
+- Humores novos (triste, cansado, ansioso) começam **aprendendo** e só passam a ser
+  detectados com 5 frases suas. Até lá o Claude os pega pelo texto e pergunta se registra.
+- Cansado *encenado* soou igual a calmo nos testes. Frases reais tendem a ser mais distintas.
 - A transcrição local (whisper `small`) é pior que a do Claude Code. Ela só serve
   para saber *qual* frase teve qual tom.
 - A detecção do `/voice` é pelo nome do stream no PipeWire (`alsa_capture.claude`).
