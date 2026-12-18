@@ -36,11 +36,17 @@ class Emotion2VecClassifier:
     """Loads the model once (downloads ~400 MB from Hugging Face on first use) and reuses it."""
 
     def __init__(self, model_name: str) -> None:
+        import contextlib
+        import io
+
         from funasr import AutoModel  # heavy import, kept local so tests stay fast
 
-        self._model = AutoModel(
-            model=model_name, hub="hf", disable_update=True, disable_pbar=True, disable_log=True
-        )
+        # FunASR prints ~10 harmless "miss key in ckpt" lines to stdout on load, which would
+        # end up inside `analyze-file` output and the hook's JSON.
+        with contextlib.redirect_stdout(io.StringIO()):
+            self._model = AutoModel(
+                model=model_name, hub="hf", disable_update=True, disable_pbar=True, disable_log=True
+            )
 
     def classify(self, audio: npt.NDArray[np.float32], sample_rate: int) -> EmotionResult:
         result = self._model.generate(

@@ -10,7 +10,7 @@ description: Read how the user is feeling from their voice (local voice-mood tra
 O modelo de emoção genérico erra muito com voz real em PT-BR (confunde empolgado
 com puto). Por isso existe um modelo **pessoal** que aprende com as **correções do
 usuário durante o uso normal**. Humores: `calmo`, `animado`, `puto`, `triste`,
-`cansado`, `ansioso`. A linha de status do bloco `[voice-mood]` diz quais já são
+`cansado`, `ansioso`, `frustrado`. A linha de status do bloco `[voice-mood]` diz quais já são
 detectados (≥5 frases) e quais estão **aprendendo** (`triste 2/5`): um humor
 aprendendo **nunca** aparece como rótulo, então só você (pelo texto) pode notá-lo. Não ofereça sessão de calibração no
 início: aprender no uso é mais rápido e o modelo aprende melhor com fala real.
@@ -23,7 +23,7 @@ e só se valer a pena:
 - a voz contradiz o texto ("que da hora!" marcado como puto 99%), ou
 - não há modelo pessoal ainda (`NO personal model yet`), ou
 - o **texto** sugere um humor que ainda está aprendendo ("hoje tá foda", "sei lá,
-  tanto faz", "tô com medo de quebrar a produção") → pergunte se registra:
+  tanto faz", "tô com medo de quebrar a produção", "de novo essa merda, já tentei 3x") → pergunte se registra:
   > 🎙 Pergunta rápida: você me pareceu pra baixo nessas frases. Registro como 😢 triste?
 
 **Sem perguntar:** se ele disser por conta própria como está **agora** ("tô cansado",
@@ -107,6 +107,7 @@ siga para a resposta. Se for 1 frase só e calma, troque a tabela por meia linha
 | `agitado` | pedido longo e grandioso | Empolgado. Ir fundo. |
 | `cansado` | qualquer | Menos texto, só o essencial e o próximo passo. |
 | `triste` | qualquer | Um reconhecimento curto e humano ("dia pesado, né"), sem drama nem conselho não pedido; depois ajude com leveza e assuma mais do trabalho. |
+| `frustrado` | "de novo isso?", "já tentei", suspiro | Irritado **e** gasto: nada de entusiasmo nem "vamos lá!". Reconheça que é repetido, ache a causa raiz (não outro remendo), diga o que muda desta vez. |
 | `ansioso` | dúvida, medo de quebrar algo | Reduzir incerteza: diga o que vai acontecer, passos numerados, o que é reversível. Nada de "talvez"/"pode ser" à toa. |
 | sem dados | - | Só texto (tabela abaixo). |
 

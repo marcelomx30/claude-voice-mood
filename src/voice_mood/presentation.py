@@ -3,7 +3,7 @@
 from voice_mood.history import UtteranceRecord
 from voice_mood.summary import MoodSummary
 
-LABEL_EMOJI = {"puto": "😡", "ansioso": "😰", "agitado": "😤", "triste": "😢", "cansado": "😮‍💨",
+LABEL_EMOJI = {"puto": "😡", "frustrado": "😩", "ansioso": "😰", "agitado": "😤", "triste": "😢", "cansado": "😮‍💨",
                "animado": "😄", "calmo": "😌",
                "cansado/pra baixo": "😮‍💨"}  # label used before 2026-12-18, still in old history
 MAX_TEXT_CHARS = 70

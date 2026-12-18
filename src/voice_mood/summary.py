@@ -6,7 +6,7 @@ from typing import TypedDict
 from voice_mood.history import UtteranceRecord
 
 # Worst-first: if any utterance in the window was 'puto', that is the headline.
-LABEL_SEVERITY = ("puto", "ansioso", "agitado", "triste", "cansado", "animado", "calmo")
+LABEL_SEVERITY = ("puto", "frustrado", "ansioso", "agitado", "triste", "cansado", "animado", "calmo")
 # A clip the model is this sure is angry is the headline even if it's 1 of 5:
 # a single shout got buried under 4 calm clips on 2026-12-18.
 CERTAIN_ANGER = 0.8

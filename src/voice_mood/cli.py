@@ -105,6 +105,27 @@ def run_feedback(config: VoiceMoodConfig, verdict: str, numbers: list[int] | Non
     print(json.dumps(output, ensure_ascii=False, indent=2))
 
 
+def run_analyze_file(config: VoiceMoodConfig, path: str, start_s: float, max_s: float | None) -> None:
+    from pathlib import Path
+
+    from voice_mood.emotion import Emotion2VecClassifier
+    from voice_mood.file_analysis import analyze_audio, load_audio
+    from voice_mood.presentation import phrase_line
+    from voice_mood.transcriber import FasterWhisperTranscriber
+
+    audio = load_audio(Path(path), config.sample_rate, start_s, max_s)
+    records = analyze_audio(audio, config.sample_rate,
+                            FasterWhisperTranscriber(config.whisper_model, config.language),
+                            Emotion2VecClassifier(config.emotion_model))
+    for index, record in enumerate(records, 1):
+        minute, second = divmod(int(start_s + record["ts"]), 60)
+        print(f"[{minute:02d}:{second:02d}] {phrase_line(index, record)}")
+    summary = summarize(records, now=records[-1]["ts"]) if records else None
+    if summary:
+        print(json.dumps({"label_counts": summary["label_counts"], "peak_angry": summary["peak_angry"]},
+                         ensure_ascii=False))
+
+
 def print_summary(config: VoiceMoodConfig, window_s: float) -> None:
     now = time.time()
     summary = summarize(read_recent(config.history_path, window_s, now), now)
@@ -130,6 +151,10 @@ def main() -> None:
                               help="1-based phrase numbers as shown, e.g. 1,3 (default: all)")
     feedback_cmd.add_argument("--anterior", action="store_true",
                               help="target the dictated prompt before the last (answer was dictated)")
+    file_cmd = sub.add_parser("analyze-file", help="analyse any audio/video file in isolation (no state touched)")
+    file_cmd.add_argument("path")
+    file_cmd.add_argument("--start", type=float, default=0.0, help="seconds to skip")
+    file_cmd.add_argument("--max-seconds", type=float, default=None)
     args = parser.parse_args()
     config = VoiceMoodConfig()
     if args.command == "listen":
@@ -138,6 +163,8 @@ def main() -> None:
         if args.action == "set" and not args.category:
             parser.error(f"calibrate set needs a category: {sorted(CATEGORIES)}")
         run_calibrate(config, args.action, args.category)
+    elif args.command == "analyze-file":
+        run_analyze_file(config, args.path, args.start, args.max_seconds)
     elif args.command == "feedback":
         run_feedback(config, args.verdict, args.frases, args.anterior)
     elif args.command == "hook":

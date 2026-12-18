@@ -25,6 +25,8 @@ CATEGORIES: dict[str, str] = {
     "triste": "triste",
     "cansado": "cansado",
     "ansioso": "ansioso",
+    # Irritated *and* worn out ("de novo isso?"): the usual coding mood; wants a fix, not energy.
+    "frustrado": "frustrado",
 }
 TARGET_PER_CATEGORY = 10
 MIN_PER_CATEGORY_TO_TRAIN = 5
